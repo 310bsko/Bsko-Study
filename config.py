@@ -1,0 +1,8 @@
+DOSSIER_DOCS = "docs"
+DOSSIER_DB = "chroma_db"
+COLLECTION = "cours"
+MODELE_LLM = "qwen2.5:7b"
+MODELE_EMB = "bge-m3"
+TAILLE_CHUNK = 800
+CHEVAUCHEMENT = 100
+K = 5

@@ -1,0 +1,68 @@
+[
+ {
+  "role": "user",
+  "content": "Quelles sont les étapes d'un pipeline ETL ?"
+ },
+ {
+  "role": "assistant",
+  "content": "Je ne sais pas d'après les documents.",
+  "sources": [
+   "Cours - ETL pipelines.pdf p.3",
+   "Cours - ETL pipelines.pdf p.60",
+   "Cours - ETL pipelines.pdf p.61",
+   "Cours - ETL pipelines.pdf p.65",
+   "Cours - ETL pipelines.pdf p.67"
+  ],
+  "duree": 115.88681364059448,
+  "erreur": false
+ },
+ {
+  "role": "user",
+  "content": "ok c'est quoi un ELT ? "
+ },
+ {
+  "role": "assistant",
+  "content": "Un ELT consiste à charger d'abord les données brutes dans la plateforme cible, puis à les transformer à l'intérieur, le plus souvent en SQL. Des outils comme dbt ont popularisé cette façon de travailler.",
+  "sources": [
+   "Cours - ETL pipelines.pdf p.12",
+   "Cours - ETL pipelines.pdf p.8",
+   "Cours - ETL pipelines.pdf p.9"
+  ],
+  "duree": 101.15760588645935,
+  "erreur": false
+ },
+ {
+  "role": "user",
+  "content": "ok quel limite de Hadoop nous pousse a aller vers Spark ? "
+ },
+ {
+  "role": "assistant",
+  "content": "Une limite majeure de Hadoop, liée à sa nécessité d'écrire systématiquement les résultats intermédiaires sur disque entre les phases du traitement, introduit une latence importante. Cette latence est une limite qui a motivé l'apparition de moteurs de traitement en mémoire comme Apache Spark.",
+  "sources": [
+   "Cours - ETL pipelines.pdf p.42",
+   "Cours - ETL pipelines.pdf p.44",
+   "Support_de_cours_Cluster_Hadoop_M2.pdf p.12",
+   "Support_de_cours_Cluster_Hadoop_M2.pdf p.3",
+   "Support_de_cours_Cluster_Hadoop_M2.pdf p.4"
+  ],
+  "duree": 83.43077182769775,
+  "erreur": false
+ },
+ {
+  "role": "user",
+  "content": "c'est quoi Apache Spark"
+ },
+ {
+  "role": "assistant",
+  "content": "Apache Spark est un moteur d'exécution batch qui permet de paralléliser le traitement des données, notamment lorsque le volume de données dépasse la mémoire d'une machine. Spark compile les transformations décrites dans un programme PySpark en un plan d'exécution, le découpe en tâches et l'exécute en parallèle sur les cœurs de la machine ou sur les nœuds d'un cluster. La dernière version publiée mentionnée est Spark 4.2.0, datée du 14 juillet 2026.",
+  "sources": [
+   "Cours - ETL pipelines.pdf p.41",
+   "Cours - ETL pipelines.pdf p.42",
+   "Cours - ETL pipelines.pdf p.44",
+   "Cours - ETL pipelines.pdf p.72",
+   "Cours - ETL pipelines.pdf p.74"
+  ],
+  "duree": 123.39958167076111,
+  "erreur": false
+ }
+]
