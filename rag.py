@@ -1,12 +1,15 @@
-import os
-
 from langchain_ollama import OllamaEmbeddings, ChatOllama
 from langchain_chroma import Chroma
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 import config
+import identite
 
+
+# ------------------------------------------------------------
+# 1. Base vectorielle et moteur de recherche
+# ------------------------------------------------------------
 
 embeddings = OllamaEmbeddings(model=config.MODELE_EMB)
 
@@ -16,20 +19,35 @@ base = Chroma(
     persist_directory=config.DOSSIER_DB
 )
 
-retriever = base.as_retriever(search_kwargs={"k": config.K})
+retriever = base.as_retriever(
+    search_kwargs={"k": config.K}
+)
+
+
+# ------------------------------------------------------------
+# 2. Modèles de langage
+# ------------------------------------------------------------
 
 llm = ChatOllama(
     model=config.MODELE_LLM,
     temperature=0
-)
+)  # Questions de cours
+
+llm_discussion = ChatOllama(
+    model=config.MODELE_LLM,
+    temperature=0.4,
+    num_predict=150
+)  # Salutations et présentation
 
 
-PROMPT = ChatPromptTemplate.from_messages([
+# ------------------------------------------------------------
+# 3. Prompts
+# ------------------------------------------------------------
+
+PROMPT_COURS = ChatPromptTemplate.from_messages([
     (
         "system",
-        "Tu es un assistant de révision. Réponds en français, UNIQUEMENT à partir du "
-        "contexte fourni. Si l'information n'y figure pas, réponds exactement : "
-        "« Je ne sais pas d'après les documents. » N'invente rien."
+        identite.PROMPT_SYSTEME + "\n\n" + identite.REGLES_COURS
     ),
     (
         "human",
@@ -38,8 +56,30 @@ PROMPT = ChatPromptTemplate.from_messages([
 ])
 
 
-chaine = PROMPT | llm | StrOutputParser()
+PROMPT_DISCUSSION = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        identite.PROMPT_SYSTEME + "\n\n" + identite.REGLES_DISCUSSION
+    ),
+    (
+        "human",
+        "{message}"
+    ),
+])
 
+
+# ------------------------------------------------------------
+# 4. Chaînes de traitement
+# ------------------------------------------------------------
+
+chaine_cours = PROMPT_COURS | llm | StrOutputParser()
+
+chaine_discussion = PROMPT_DISCUSSION | llm_discussion | StrOutputParser()
+
+
+# ------------------------------------------------------------
+# 5. Fonctions utilitaires
+# ------------------------------------------------------------
 
 def etiquette(doc):
     return (
@@ -55,16 +95,35 @@ def formater(docs):
     )
 
 
-def repondre(question):
-    docs = retriever.invoke(question)
+# ------------------------------------------------------------
+# 6. Fonction principale
+# ------------------------------------------------------------
 
-    reponse = chaine.invoke({
+def repondre(question):
+    """Retourne (réponse, sources)."""
+
+    genre, texte = identite.analyser(question)
+
+    # 1. Salutation, présentation ou question sur l'assistant
+    # Pas de recherche documentaire et pas de sources.
+    if genre == "discussion":
+        return chaine_discussion.invoke({
+            "message": texte
+        }), []
+
+    # 2. Question de cours
+    # Recherche dans les documents puis génération de la réponse.
+    docs = retriever.invoke(texte)
+
+    reponse = chaine_cours.invoke({
         "contexte": formater(docs),
-        "question": question
+        "question": texte
     })
 
-    sources = sorted({
+    # Pas de sources si l'assistant ne connaît pas la réponse.
+    if "Je ne sais pas" in reponse:
+        return reponse, []
+
+    return reponse, sorted({
         etiquette(d) for d in docs
     })
-
-    return reponse, sources
