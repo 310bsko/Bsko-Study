@@ -2,7 +2,7 @@
 
 Assistant de révision qui répond aux questions **à partir de tes propres documents de cours** (PDF), en citant les pages utilisées. Projet d'apprentissage des architectures **RAG** (Retrieval-Augmented Generation).
 
-![Capture d'écran](docs/capture.png)
+![alt text](image.png)(docs/capture.png)
 
 ## Fonctionnalités
 
