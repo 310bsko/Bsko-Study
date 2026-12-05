@@ -104,12 +104,16 @@ def repondre(question):
 
     genre, texte = identite.analyser(question)
 
+    print("QUESTION :", question)
+    print("GENRE DÉTECTÉ :", genre)
+
     # 1. Salutation, présentation ou question sur l'assistant
     # Pas de recherche documentaire et pas de sources.
     if genre == "discussion":
-        return chaine_discussion.invoke({
+        reponse = chaine_discussion.invoke({
             "message": texte
-        }), []
+        }) 
+        return reponse, []
 
     # 2. Question de cours
     # Recherche dans les documents puis génération de la réponse.

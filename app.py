@@ -354,8 +354,9 @@ def afficher(message, i):
             st.markdown(message["content"])
         else:
             st.markdown(message["content"])
-            st.markdown(bloc_meta(message), unsafe_allow_html=True)
-
+            if message.get("sources"):
+                st.markdown(bloc_meta(message), unsafe_allow_html=True)
+            
 
 # ---------------------------------------------------------------------- sidebar
 docs = documents_indexes()
